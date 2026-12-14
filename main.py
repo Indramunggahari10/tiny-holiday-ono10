@@ -17,6 +17,9 @@ ENTRY = (
 
 MIN_CHARS = 1
 MAX_CHARS = 140
+EXPECTED_CHARS = 128
+EXPECTED_NAME = "Pocket Sun Day"
+EXPECTED_CELEBRATION_START = "carry an orange"
 
 
 def output_path() -> str:
@@ -43,12 +46,18 @@ def verify_readback(path: str) -> str:
     assert not raw.startswith(b"\xef\xbb\xbf"), "entry must not carry a BOM"
     assert back == ENTRY, "read-back differs from the intended entry"
     assert MIN_CHARS <= len(back) <= MAX_CHARS, len(back)
-    assert len(back) == 128, f"entry must be exactly 128 chars, got {len(back)}"
+    assert len(back) == EXPECTED_CHARS, (
+        f"entry must be exactly {EXPECTED_CHARS} chars, got {len(back)}"
+    )
     assert back.strip(), "entry must not be blank"
     assert back == back.strip(), "entry must not have surrounding whitespace"
     # Structure: a holiday name, a colon, then the celebration line.
     name, sep, celebration = back.partition(": ")
     assert sep and name.endswith("Day"), name
+    assert name == EXPECTED_NAME, f"holiday name must be {EXPECTED_NAME!r}, got {name!r}"
+    assert celebration.startswith(EXPECTED_CELEBRATION_START), (
+        f"celebration must start with {EXPECTED_CELEBRATION_START!r}"
+    )
     assert celebration and "\n" not in back, "must be one line"
     assert "\r" not in back and "\t" not in back, "must be plain one-line text"
     # Sunset/share arc: pocketed orange by day, shared at sunset.
